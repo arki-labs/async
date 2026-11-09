@@ -1,4 +1,4 @@
-Read-only mirror of `@arki/async` v0.3.0. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/async. Published 2026-10-30 with provenance https://www.npmjs.com/package/@arki/async/v/0.3.0#provenance.
+Read-only mirror of `@arki/async` v0.3.1. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/async. Published 2026-11-09 with provenance https://www.npmjs.com/package/@arki/async/v/0.3.1#provenance.
 
 # @arki/async
 
@@ -96,7 +96,19 @@ if (saved.join() !== 'ab' || save.pending) throw new Error(`unexpected: ${saved.
 
 Pure ESM. Runtime dependencies are `@arki/clock`, `@arki/failure`, `@arki/schema` and the OpenTelemetry API; Standard Schema is type-only. It uses `setTimeout`, `clearTimeout`, `AbortController`, `AbortSignal`, `AggregateError` and `Date.now`, at call time. Importing it does nothing. Vitest and Jest fake timers work without setup.
 
-Tested on Node, Bun, Deno and Chromium with `bun run test:runtimes`. Built for React Native (Hermes), which has no `Promise.withResolvers` or `AbortSignal.any`, so this package uses neither. The Hermes leg needs `HERMES_BIN` and prints `INCOMPLETE` when it is missing.
+Tested on Node, Bun, Deno, Chromium and Hermes with `bun run test:runtimes`. Hermes has no `Promise.withResolvers` or `AbortSignal.any`, so this package uses neither. The Hermes leg needs `HERMES_BIN` and prints `INCOMPLETE` when it is missing.
+
+<!-- runtimes:start -->
+
+| Runtime | Result | Version tested        | Date (UTC) |
+| ------- | ------ | --------------------- | ---------- |
+| node    | pass   | v22.13.1              | 2026-11-05 |
+| bun     | pass   | 1.4.2                 | 2026-11-05 |
+| deno    | pass   | 2.9.8                 | 2026-11-05 |
+| browser | pass   | Chromium 156.0.8078.4 | 2026-11-05 |
+| hermes  | pass   | V1 250829098.0.17     | 2026-11-05 |
+
+<!-- runtimes:end -->
 
 ## Public imports
 
@@ -304,6 +316,21 @@ if (!Deadline.is(outcome)) throw new Error('expected a deadline');
 - `all` and `mapConcurrent` read their input in full before the first call. Do not pass an endless iterable.
 - `race` returns the first task to fulfill, not the first to settle. A fast failure does not win.
 - `debounce` and `throttle` return no result and do not use `this`. Await inside the function when you need a result.
+
+## Observability
+
+Spans (OpenTelemetry API only; nothing is exported until the app configures an SDK):
+
+| Span                                                              | When                                                                                                                          | Attributes                                                                                                                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `async.scope`                                                     | each owned lifetime (`scoped`, `openScope`, `dynamicScope`, `createLifetime`), open through cancellation, joining and cleanup | `async.scope.primary.count`, `async.scope.cleanup.count`, `async.scope.finalizer.count`, `async.scope.cancelled`, `async.scope.deadline`; `failure.code` and `failure.status` on failure |
+| `async.all`, `async.mapConcurrent`, `async.race`, `async.timeout` | each call                                                                                                                     | `failure.code` and `failure.status` on failure                                                                                                                                           |
+
+The status is error only for a fault (`isFault`, status 500 or higher); `Cancelled` and other 4xx outcomes leave it unset. Resource values, abort reasons and private causes are never attributes. Task callbacks run in the owner's span, so there is no span per item.
+
+Metrics: `async.scope.duration` (histogram, ms; `async.scope.outcome`) and `async.operation.duration` (histogram, ms; `async.operation`, `async.outcome`).
+
+Not instrumented: raw `Clock` methods, `sleep`, `debounce` and `throttle` — timing parts that the enclosing work's span already covers; a span per timer would only add noise.
 
 ## Documentation
 
