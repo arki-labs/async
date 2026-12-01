@@ -1,4 +1,4 @@
-Read-only mirror of `@arki/async` v0.3.1. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/async. Published 2026-11-09 with provenance https://www.npmjs.com/package/@arki/async/v/0.3.1#provenance.
+Read-only mirror of `@arki/async` v0.3.2. Source and issues: arki-labs/arki. Docs: https://arki.dev/packages/async. Published 2026-12-01 with provenance https://www.npmjs.com/package/@arki/async/v/0.3.2#provenance.
 
 # @arki/async
 

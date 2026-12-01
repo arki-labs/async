@@ -1,6 +1,6 @@
 {
   "name": "@arki/async",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Small, exact timing and concurrency helpers for every JavaScript runtime — an abortable sleep, debounce and throttle with the lodash contract, and scopes with structured concurrency on plain Promises and AbortSignal, all with coded errors.",
   "license": "MIT",
   "repository": {
@@ -56,9 +56,9 @@
     "package.json"
   ],
   "dependencies": {
-    "@arki/clock": "0.2.1",
-    "@arki/failure": "0.4.0",
-    "@arki/schema": "0.3.1",
+    "@arki/clock": "0.2.3",
+    "@arki/failure": "0.4.2",
+    "@arki/schema": "0.3.3",
     "@opentelemetry/api": "^1.9.1",
     "@standard-schema/spec": "^1.1.0"
   },
